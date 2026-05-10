@@ -3,4 +3,4 @@ Splunk Enterprise security usefule data from each Correlation searhes
 | rest splunk_server=local count=0 /services/saved/searches 
 | search title IN (*escu*) 
 | fillnull value=null 
-| stats count by "action.escu.data_models" "action.escu.eli5" "action.escu.how_to_implement" "action.escu.known_false_positives" "action.escu.modification_date" "description" "dispatch.max_count" "action.escu.providing_technologies" qualifiedSearch id search title
+| stats count by title "action.escu.data_models" "action.escu.eli5" "action.escu.how_to_implement" "action.escu.known_false_positives" "action.escu.modification_date" "description" "dispatch.max_count" "action.escu.providing_technologies" qualifiedSearch id search
