@@ -4,3 +4,15 @@ Splunk Enterprise security usefule data from each Correlation searhes
 | search title IN (*escu*) 
 | fillnull value=null 
 | stats count by title "action.escu.data_models" "action.escu.eli5" "action.escu.how_to_implement" "action.escu.known_false_positives" "action.escu.modification_date" "description" "dispatch.max_count" "action.notable.param.security_domain" qualifiedSearch id action.notable.param.severity	 search
+
+
+
+
+| rest splunk_server=local count=0 /services/saved/searches 
+| search title IN (*escu*) 
+| fillnull value=null 
+| stats count by title "action.escu.data_models" "action.escu.eli5" "action.escu.how_to_implement" "action.escu.known_false_positives" "action.escu.modification_date" "description" "dispatch.max_count" "action.notable.param.security_domain" qualifiedSearch id action.notable.param.severity search disabled 
+| search "action.notable.param.severity" IN (critical) 
+| search NOT title IN (*azure*,*aws*) 
+| search disabled=1 
+| stats values(title) count by action.escu.data_models
