@@ -16,3 +16,22 @@ Splunk Enterprise security usefule data from each Correlation searhes
 | search NOT title IN (*azure*,*aws*) 
 | search disabled=1 
 | stats values(title) count by action.escu.data_models
+
+
+
+
+
+list correlation searches by mitre technique and tactic
+
+
+| rest splunk_server=local count=0 /services/saved/searches
+| where match(coalesce('action.correlationsearch.enabled',"0"),"^(1|true|t|yes)$")
+| rename title AS correlation_search
+         action.correlationsearch.annotations AS framework_annotations
+| rex field=framework_annotations max_match=0 "(?<technique_id>T[0-9]{4}(?:[.][0-9]{3})?)"
+| table correlation_search technique_id  framework_annotations
+
+
+| lookup mitre_tt_lookup technique_id OUTPUT tactic_id tactic_name technique_name
+| table correlation_search disabled tactic_id tactic_name technique_id technique_name
+| sort correlation_search technique_id
