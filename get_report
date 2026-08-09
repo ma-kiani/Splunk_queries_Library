@@ -35,3 +35,26 @@ list correlation searches by mitre technique and tactic
 | lookup mitre_tt_lookup technique_id OUTPUT tactic_id tactic_name technique_name
 | table correlation_search disabled tactic_id tactic_name technique_id technique_name
 | sort correlation_search technique_id
+
+
+--------------------------------------------------------------------------------------------------
+
+
+| inputlookup mitre_all_rule_technique_lookup.csv
+| where rule_disabled=0
+| mvexpand technique_id
+| eval technique_id=trim(technique_id)
+| stats values(rule_name) as rule_name by technique_id
+| join type=inner technique_id max=0
+    [
+        | inputlookup mitre_tactic_technique.csv
+        | eval mapping=tactic_id."|".tactic_name
+        | table technique_id mapping
+    ]
+| mvexpand mapping
+| eval tactic_id=mvindex(split(mapping,"|"),0)
+| eval tactic_name=mvindex(split(mapping,"|"),1)
+| lookup mitre_tt_lookup technique_id OUTPUT technique_name
+| eval technique_name=mvindex(technique_name,0)
+| table tactic_name tactic_id technique_name technique_id rule_name
+| sort tactic_name technique_name
